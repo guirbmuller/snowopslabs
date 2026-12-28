@@ -13,8 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: '81a10e8cb3a5a90a0802bb15550343dd3bbfccfb'
-          fetch-depth: 2
+          ref: '1fa160c1051a74d23b346b1a31366b7aa759cc00'
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
@@ -39,14 +39,16 @@ jobs:
           make docs-check
           cd src
           go test ./internal/cli -v -count=1 -run '^(TestCLIReferenceDocumentsCommandsAndFlags|TestMissingCLIReferenceReportsCommandAndFlag)$'
-          go vet ./...
+      - name: Vet Go packages
+        run: cd src && go vet ./...
       - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4
         with:
           version: 'v4.2.3'
       - name: Prepare the test tools
+        if: ${{ !cancelled() }}
         run: |
           npm install -g bats
-          npm ci --prefix src/ui
+          make ui-deps
           go install mvdan.cc/sh/v3/cmd/shfmt@latest
           go install golang.org/x/vuln/cmd/govulncheck@latest
           curl --fail -sSL https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.gz -o /tmp/check.tar.gz
